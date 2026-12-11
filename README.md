@@ -1,73 +1,95 @@
 # 🔐 InfoSecLab 2FA — Two-Factor Authentication Security System
 
-A Full-Stack Two-Factor Authentication (2FA) Security System developed using **Next.js** for the Information Security Lab. This project demonstrates secure user authentication by combining password-based login with Time-Based One-Time Password (TOTP) verification.
+**A University Information Security Lab Project**
 
-The system implements modern security practices to protect user accounts, prevent unauthorized access, and provide a secure authentication experience.
+InfoSecLab 2FA is a full-stack **Two-Factor Authentication (2FA) Security System** developed as a university project for the Information Security Lab.
+
+The project demonstrates how modern authentication techniques can improve account security by combining traditional password authentication with Time-Based One-Time Password (TOTP) verification.
+
+It focuses on implementing practical information security concepts, including password hashing, multi-factor authentication, session management, brute-force protection, and authentication auditing.
+
+## 🎓 Project Overview
+
+Traditional password-based authentication can expose user accounts to unauthorized access if passwords are compromised.
+
+This project addresses that security challenge by introducing an additional authentication layer. Users must successfully verify both their password and a time-based authentication code before accessing protected resources.
+
+The system provides a practical demonstration of how multi-factor authentication works in a real-world web application.
 
 ## ✨ Key Features
 
-### 🔑 1. Secure Password Authentication
-- Password hashing using **bcrypt** with 12 salt rounds.
-- Timing-safe dummy hash verification for unknown usernames.
-- Sliding-window rate limiting to reduce brute-force attacks.
+### 🔑 1. Password-Based Authentication
+- Secure password hashing using bcrypt with 12 salt rounds.
 - Minimum password length requirement of 8 characters.
+- Timing-safe dummy hash verification for unknown usernames.
+- Sliding-window rate limiting to reduce brute-force attempts.
 
-### 📱 2. Time-Based Two-Factor Authentication (TOTP)
-- Implements TOTP based on **RFC 6238**.
-- Generates a unique 160-bit Base32 secret for each user.
-- QR code enrollment for easy authenticator setup.
-- Supports 6-digit verification codes with 30-second intervals.
+### 📱 2. Two-Factor Authentication (TOTP)
+- Implements TOTP based on RFC 6238.
+- Generates unique 160-bit Base32 secrets for users.
+- QR code-based authentication setup.
+- Six-digit verification codes with 30-second intervals.
 - Compatible with Google Authenticator and Microsoft Authenticator.
 - Replay attack protection using `last_totp_step`.
 
 ### 🛡️ 3. Secure Session Management
-- Separate signed HTTP-only HS256 JWT cookies.
-- Two-stage authentication and session isolation.
-- Protected routes require successful completion of both authentication factors.
-- Secure session handling through:
-  - `infosec_setup_2fa`
-  - `infosec_pending_2fa`
-  - `infosec_session`
+- Signed HTTP-only HS256 JWT cookies.
+- Two-stage authentication process.
+- Separate session handling for setup, pending verification, and authenticated users.
+- Protected dashboard access after successful verification of both factors.
 
-### 🗄️ 4. Database & Audit Logging
-- **Neon Serverless PostgreSQL** support for cloud deployment.
-- Automatic local SQLite fallback.
-- User authentication records and audit logs.
-- Passwords are stored as bcrypt hashes, not plaintext.
+**Session Cookies:**
+- `infosec_setup_2fa`
+- `infosec_pending_2fa`
+- `infosec_session`
+
+### 🗄️ 4. Database & Security Audit Logging
+- Neon Serverless PostgreSQL integration.
+- Local SQLite database fallback.
+- User authentication records.
+- Authentication activity and audit logs.
+- Secure storage of bcrypt password hashes.
 - Automatic database table initialization.
 
-## 🧰 Technologies Used
+## 🧰 Technologies & Tools
 
-| Technology | Purpose |
+| Technology | Application |
 |---|---|
-| Next.js | Full-stack application framework |
+| Next.js | Full-stack web development |
 | React | User interface |
-| Node.js | Server-side runtime |
+| Node.js | Server-side development |
 | bcrypt | Password hashing |
 | TOTP (RFC 6238) | Two-factor authentication |
-| JWT (HS256) | Secure session tokens |
+| JWT (HS256) | Session authentication |
 | qrcode | QR code generation |
 | otpauth | TOTP implementation |
 | SQLite | Local database |
 | Neon PostgreSQL | Cloud database |
-| Vercel | Cloud deployment |
+| Vercel | Deployment platform |
 
-## 🔄 Authentication Workflow
+## 🔄 System Authentication Workflow
 
-1. **User Registration (`/register`)**  
-   Users create an account using a username and password. Passwords are hashed using bcrypt before storage.
+The application follows a two-stage authentication process:
 
-2. **2FA Enrollment (`/setup-2fa`)**  
-   Users scan a QR code using Google Authenticator or Microsoft Authenticator and verify their first TOTP code to activate 2FA.
+**1. User Registration (`/register`)**
 
-3. **Password Verification (`/login`)**  
-   Users enter their username and password. Successful verification creates a temporary pending 2FA session.
+Users create an account with a username and password. The password is hashed using bcrypt before being stored in the database.
 
-4. **TOTP Verification (`/verify-2fa`)**  
-   Users enter the current six-digit authentication code generated by their authenticator application.
+**2. 2FA Enrollment (`/setup-2fa`)**
 
-5. **Secure Dashboard (`/dashboard`)**  
-   After successful verification of both factors, users gain access to the protected dashboard, session information, and authentication audit logs.
+Users scan a generated QR code using Google Authenticator or Microsoft Authenticator and verify their first authentication code to activate 2FA.
+
+**3. Password Authentication (`/login`)**
+
+Users enter their registered username and password. Successful verification creates a temporary pending authentication session.
+
+**4. TOTP Verification (`/verify-2fa`)**
+
+Users enter the current six-digit code generated by their authenticator application.
+
+**5. Protected Dashboard (`/dashboard`)**
+
+After successful verification of both authentication factors, users can access the protected dashboard, session information, and authentication audit logs.
 
 ## ⚙️ Installation & Setup
 
@@ -82,7 +104,7 @@ The system implements modern security practices to protect user accounts, preven
 git clone https://github.com/aseemraheem/2FA-Security-System-.git
 ```
 
-### 2. Navigate to the Project Directory
+### 2. Navigate to the Project
 
 ```bash
 cd 2FA-Security-System-
@@ -103,26 +125,22 @@ DATABASE_URL=
 AUTH_SESSION_SECRET=your_strong_random_secret
 ```
 
-**Environment Variables:**
-
-- `DATABASE_URL`: Neon PostgreSQL connection string. Leave empty to use the local SQLite database.
+- `DATABASE_URL`: Neon PostgreSQL connection string. Leave empty to use local SQLite.
 - `AUTH_SESSION_SECRET`: A strong random secret of at least 32 characters for signing authentication cookies.
 
-### 5. Start the Development Server
+### 5. Run the Application
 
 ```bash
 npm run dev
 ```
 
-Open your browser and visit:
+Open the application:
 
-```text
-http://localhost:3000
-```
+`http://localhost:3000`
 
-## 🧪 Testing
+## 🧪 Security Testing
 
-Run automated security tests:
+Run the automated test suite:
 
 ```bash
 npm test
@@ -130,54 +148,55 @@ npm test
 
 ## 🏗️ Production Build
 
-Build the application:
-
 ```bash
 npm run build
-```
-
-Start the production server:
-
-```bash
 npm start
 ```
 
-## ☁️ Deployment (Vercel + Neon PostgreSQL)
+## ☁️ Cloud Deployment
 
-1. Create a PostgreSQL database using [Neon](https://neon.tech).
-2. Copy your database connection string.
-3. Push your project to GitHub.
-4. Import the GitHub repository into [Vercel](https://vercel.com).
-5. Configure the following environment variables in Vercel:
+The project supports deployment using **Vercel and Neon PostgreSQL**.
 
-```env
-DATABASE_URL=your_neon_connection_string
-AUTH_SESSION_SECRET=your_secure_random_secret
-```
-
+1. Create a PostgreSQL database on [Neon](https://neon.tech).
+2. Copy the database connection string.
+3. Upload the project to GitHub.
+4. Import the repository into [Vercel](https://vercel.com).
+5. Configure `DATABASE_URL` and `AUTH_SESSION_SECRET` in Vercel environment variables.
 6. Deploy the application.
 
-The `users` and `auth_logs` tables are initialized automatically on the first request, according to the project configuration.
+The `users` and `auth_logs` tables are initialized automatically according to the project configuration.
 
-## 🎯 Project Objectives
+## 🎯 Academic Learning Objectives
 
-- Understand the implementation of multi-factor authentication.
-- Demonstrate secure password storage and verification.
-- Implement time-based one-time password authentication.
-- Protect user sessions using signed HTTP-only cookies.
-- Understand brute-force prevention and replay attack protection.
-- Explore secure database integration and authentication auditing.
+Through this project, we aim to:
 
-## 👨‍💻 Developer
+- Understand the fundamentals of information security and authentication.
+- Implement multi-factor authentication in a web application.
+- Learn secure password storage using bcrypt.
+- Understand TOTP and RFC 6238.
+- Explore session security using JWT and HTTP-only cookies.
+- Demonstrate brute-force prevention techniques.
+- Understand replay attack protection.
+- Implement database integration and security audit logging.
 
-**Aseem Raheem**
+## 🎓 Project Information
 
-Computer Science Student | Information Security Project
+**Project Name:** InfoSecLab 2FA — Two-Factor Authentication Security System
 
-- GitHub: [@aseemraheem](https://github.com/aseemraheem)
+**Project Category:** University Academic Project
+
+**Subject:** Information Security Lab
+
+**Project Domain:** Cybersecurity & Web Application Security
+
+**Developer:** Aseem Raheem
+
+**GitHub:** [@aseemraheem](https://github.com/aseemraheem)
 
 ---
 
-⭐ If you find this project useful, consider giving it a star!
+### 📌 Academic Disclaimer
 
-**Note:** This project is developed as an educational Information Security Lab prototype. It should undergo additional security review before being used in a production environment.
+This project was developed for educational and academic purposes as part of the Information Security Lab. It demonstrates the practical implementation of authentication and security concepts and is not presented as a fully security-audited production authentication service.
+
+⭐ If you find this academic project interesting, consider giving the repository a star!
