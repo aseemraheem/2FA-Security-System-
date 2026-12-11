@@ -1,53 +1,183 @@
-# InfoSecLab 2FA — Two-Factor Authentication Security System
+# 🔐 InfoSecLab 2FA — Two-Factor Authentication Security System
 
-A full-stack Next.js Two-Factor Authentication (2FA) prototype built for the **Information Security Lab** using security best practices:
+A Full-Stack Two-Factor Authentication (2FA) Security System developed using **Next.js** for the Information Security Lab. This project demonstrates secure user authentication by combining password-based login with Time-Based One-Time Password (TOTP) verification.
 
-- **Factor 1 (Password)**: Salted `bcrypt` password hashing (12 rounds), timing-safe dummy hash verification for unknown usernames, and sliding-window rate limiting.
-- **Factor 2 (TOTP — RFC 6238)**: 160-bit per-user Base32 secret, QR code enrollment (`qrcode`), 6-digit 30-second codes (`otpauth`) compatible with **Google Authenticator** and **Microsoft Authenticator**, and replay-attack protection (`last_totp_step`).
-- **Two-Stage Session Isolation**: Separate signed HTTP-only HS256 JWT cookies (`infosec_setup_2fa`, `infosec_pending_2fa`, `infosec_session`) ensure protected routes (`/dashboard`, `/api/auth/session`) cannot be accessed without completing both factors.
-- **Storage & Audit Trail**: Supports **Neon Serverless PostgreSQL** (`@neondatabase/serverless`) when `DATABASE_URL` is configured in `.env`, with automatic local **SQLite** fallback (`data/auth.db`) when `DATABASE_URL` is empty.
+The system implements modern security practices to protect user accounts, prevent unauthorized access, and provide a secure authentication experience.
 
-## Getting Started
+## ✨ Key Features
 
-1. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+### 🔑 1. Secure Password Authentication
+- Password hashing using **bcrypt** with 12 salt rounds.
+- Timing-safe dummy hash verification for unknown usernames.
+- Sliding-window rate limiting to reduce brute-force attacks.
+- Minimum password length requirement of 8 characters.
 
-2. **Environment variables (`.env`)**:
-   - `DATABASE_URL` — Paste your Neon PostgreSQL connection string here for cloud/Vercel use (leave empty locally to use SQLite).
-   - `AUTH_SESSION_SECRET` — Random 32+ character secret used to sign HTTP-only cookies.
+### 📱 2. Time-Based Two-Factor Authentication (TOTP)
+- Implements TOTP based on **RFC 6238**.
+- Generates a unique 160-bit Base32 secret for each user.
+- QR code enrollment for easy authenticator setup.
+- Supports 6-digit verification codes with 30-second intervals.
+- Compatible with Google Authenticator and Microsoft Authenticator.
+- Replay attack protection using `last_totp_step`.
 
-## Deploying to Vercel with Neon DB
+### 🛡️ 3. Secure Session Management
+- Separate signed HTTP-only HS256 JWT cookies.
+- Two-stage authentication and session isolation.
+- Protected routes require successful completion of both authentication factors.
+- Secure session handling through:
+  - `infosec_setup_2fa`
+  - `infosec_pending_2fa`
+  - `infosec_session`
 
-1. Create a PostgreSQL database on [Neon](https://neon.tech) and copy its pooled/direct connection string (`?sslmode=require`).
-2. Push this repo to GitHub and import it into **Vercel**.
-3. Add these Environment Variables in Vercel Project Settings:
-   - `DATABASE_URL` = your Neon connection string
-   - `AUTH_SESSION_SECRET` = a strong random 64-character hex string
-4. Deploy—tables (`users`, `auth_logs`) are created automatically on first request.
+### 🗄️ 4. Database & Audit Logging
+- **Neon Serverless PostgreSQL** support for cloud deployment.
+- Automatic local SQLite fallback.
+- User authentication records and audit logs.
+- Passwords are stored as bcrypt hashes, not plaintext.
+- Automatic database table initialization.
 
-3. **Run the development server**:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000).
+## 🧰 Technologies Used
 
-4. **Run automated security tests**:
-   ```bash
-   npm test
-   ```
+| Technology | Purpose |
+|---|---|
+| Next.js | Full-stack application framework |
+| React | User interface |
+| Node.js | Server-side runtime |
+| bcrypt | Password hashing |
+| TOTP (RFC 6238) | Two-factor authentication |
+| JWT (HS256) | Secure session tokens |
+| qrcode | QR code generation |
+| otpauth | TOTP implementation |
+| SQLite | Local database |
+| Neon PostgreSQL | Cloud database |
+| Vercel | Cloud deployment |
 
-5. **Production build & start**:
-   ```bash
-   npm run build
-   npm start
-   ```
+## 🔄 Authentication Workflow
 
-## Authentication Flow
+1. **User Registration (`/register`)**  
+   Users create an account using a username and password. Passwords are hashed using bcrypt before storage.
 
-1. **Register (`/register`)**: Create an account (username + password >= 8 chars). Password is salted and hashed with `bcrypt` before saving to SQLite.
-2. **2FA Setup (`/setup-2fa`)**: Scan the QR code (or copy the manual Base32 key) into Google Authenticator or Microsoft Authenticator, then verify a 6-digit code to activate 2FA.
-3. **Sign In Step 1 (`/login`)**: Enter username and password. On success, a short-lived `pending_2fa` cookie is issued.
-4. **Sign In Step 2 (`/verify-2fa`)**: Enter the current 6-digit TOTP code. On success, a full `infosec_session` cookie is issued.
-5. **Protected Dashboard (`/dashboard`)**: Displays session status, authentication audit log, and a safe SQLite inspector proving passwords are stored only as bcrypt hashes.
+2. **2FA Enrollment (`/setup-2fa`)**  
+   Users scan a QR code using Google Authenticator or Microsoft Authenticator and verify their first TOTP code to activate 2FA.
+
+3. **Password Verification (`/login`)**  
+   Users enter their username and password. Successful verification creates a temporary pending 2FA session.
+
+4. **TOTP Verification (`/verify-2fa`)**  
+   Users enter the current six-digit authentication code generated by their authenticator application.
+
+5. **Secure Dashboard (`/dashboard`)**  
+   After successful verification of both factors, users gain access to the protected dashboard, session information, and authentication audit logs.
+
+## ⚙️ Installation & Setup
+
+### Prerequisites
+- Node.js
+- npm
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/aseemraheem/2FA-Security-System-.git
+```
+
+### 2. Navigate to the Project Directory
+
+```bash
+cd 2FA-Security-System-
+```
+
+### 3. Install Dependencies
+
+```bash
+npm install
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+DATABASE_URL=
+AUTH_SESSION_SECRET=your_strong_random_secret
+```
+
+**Environment Variables:**
+
+- `DATABASE_URL`: Neon PostgreSQL connection string. Leave empty to use the local SQLite database.
+- `AUTH_SESSION_SECRET`: A strong random secret of at least 32 characters for signing authentication cookies.
+
+### 5. Start the Development Server
+
+```bash
+npm run dev
+```
+
+Open your browser and visit:
+
+```text
+http://localhost:3000
+```
+
+## 🧪 Testing
+
+Run automated security tests:
+
+```bash
+npm test
+```
+
+## 🏗️ Production Build
+
+Build the application:
+
+```bash
+npm run build
+```
+
+Start the production server:
+
+```bash
+npm start
+```
+
+## ☁️ Deployment (Vercel + Neon PostgreSQL)
+
+1. Create a PostgreSQL database using [Neon](https://neon.tech).
+2. Copy your database connection string.
+3. Push your project to GitHub.
+4. Import the GitHub repository into [Vercel](https://vercel.com).
+5. Configure the following environment variables in Vercel:
+
+```env
+DATABASE_URL=your_neon_connection_string
+AUTH_SESSION_SECRET=your_secure_random_secret
+```
+
+6. Deploy the application.
+
+The `users` and `auth_logs` tables are initialized automatically on the first request, according to the project configuration.
+
+## 🎯 Project Objectives
+
+- Understand the implementation of multi-factor authentication.
+- Demonstrate secure password storage and verification.
+- Implement time-based one-time password authentication.
+- Protect user sessions using signed HTTP-only cookies.
+- Understand brute-force prevention and replay attack protection.
+- Explore secure database integration and authentication auditing.
+
+## 👨‍💻 Developer
+
+**Aseem Raheem**
+
+Computer Science Student | Information Security Project
+
+- GitHub: [@aseemraheem](https://github.com/aseemraheem)
+
+---
+
+⭐ If you find this project useful, consider giving it a star!
+
+**Note:** This project is developed as an educational Information Security Lab prototype. It should undergo additional security review before being used in a production environment.
